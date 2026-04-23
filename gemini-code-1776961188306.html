@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitai - Elite Performance System</title>
+    <style>
+        /* =========================================
+           עיצוב סמכותי: ELITE MONOCHROME
+           ========================================= */
+        :root { 
+            --bg-deep: #000000;
+            --bg-panel: #0a0a0a;
+            --accent: #ffffff;
+            --border: #333333;
+            --border-light: #555555;
+            --text: #ffffff;
+            --text-dim: #888888;
+            --danger: #ff3333;
+            --warning: #facc15;
+            --radius: 4px;
+        }
+        
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--bg-deep); 
+            color: var(--text); 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh; 
+            padding: 20px; 
+            line-height: 1.5;
+        }
+
+        .container { 
+            background: var(--bg-panel); 
+            padding: 40px 30px; 
+            border: 1px solid var(--border);
+            width: 100%; 
+            max-width: 650px; 
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2, h3 { text-align: center; margin-bottom: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; }
+        h1 { font-size: 2.8rem; }
+        h1 span { font-weight: 300; color: var(--text-dim); }
+        .subtitle { text-align: center; color: var(--text-dim); font-size: 1rem; margin-bottom: 30px; letter-spacing: 1px; }
+
+        /* =========================================
+           כפתורים
+           ========================================= */
+        .btn { 
+            background: var(--bg-deep);
+            color: var(--text); 
+            border: 2px solid var(--accent);
+            padding: 18px; 
+            font-size: 1.1rem; 
+            font-weight: 800; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-top: 20px; 
+            transition: all 0.2s ease; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: var(--radius);
+        }
+        .btn:hover { background: var(--accent); color: var(--bg-deep); }
+        .btn:disabled { border-color: var(--border); color: var(--border-light); cursor: not-allowed; background: transparent; }
+        .btn:disabled:hover { background: transparent; color: var(--border-light); }
+        
+        .btn-outline { 
+            background: var(--bg-deep); 
+            border: 1px solid var(--border); 
+            color: var(--text-dim); 
+            padding: 15px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: 0.2s;
+            text-align: center;
+            border-radius: var(--radius);
+        }
+        .btn-outline:hover { border-color: var(--border-light); color: var(--text); }
+        .btn-outline.selected { border-color: var(--accent); color: var(--bg-deep); background: var(--accent); font-weight: 800; }
+
+        /* =========================================
+           כפתורי ימים (תוקן)
+           ========================================= */
+        .day-btn {
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 15px 5px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .day-btn:hover { border-color: var(--border-light); color: var(--text); }
+        .day-btn.active { 
+            background: var(--accent); 
+            color: var(--bg-deep); 
+            border-color: var(--accent); 
+            font-weight: 800; 
+        }
+
+        /* =========================================
+           טפסים וצ'קבוקס
+           ========================================= */
+        .input-group { margin-bottom: 30px; text-align: right; }
+        label { display: block; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem; color: var(--text); }
+        
+        input[type="text"] { 
+            width: 100%; 
+            padding: 15px; 
+            background: var(--bg-deep); 
+            border: 1px solid var(--border); 
+            color: white; 
+            font-size: 1rem; 
+            transition: 0.2s;
+            border-radius: var(--radius);
+        }
+        input:focus { outline: none; border-color: var(--accent); }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-top: 20px;
+            text-align: right;
+            cursor: pointer;
+        }
+        .checkbox-container input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin-top: 3px;
+        }
+        .checkbox-container p {
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.4;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        
+        .days-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: rtl; }
+        @media (max-width: 500px) { .days-grid { grid-template-columns: repeat(3, 1fr); } }
+        
+        .hidden { display: none !important; }
+
+        .info-box { 
+            background: rgba(255,255,255,0.02); 
+            border-right: 3px solid var(--border-light); 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            font-size: 0.85rem; 
+            color: var(--text-dim);
+            text-align: right;
+        }
+        .info-box strong { color: var(--accent); }
+
+        /* =========================================
+           כרטיסיות והדשבורד
+           ========================================= */
+        .result-section h2 { text-align: right; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin: 30px 0 15px; font-size: 1.4rem; }
+        
+        .card { 
+            background: var(--bg-deep); 
+            padding: 20px; 
+            margin-bottom: 10px; 
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--border-light);
+            text-align: right;
+        }
+        .card strong { display: block; color: var(--accent); font-size: 1rem; margin-bottom: 5px; }
+        .card span { color: var(--text); font-size: 1.05rem; }
+
+        .today-banner { 
+            padding: 30px 20px; 
+            border: 1px solid var(--border-light);
+            background: #111;
+            text-align: center; 
+            margin-bottom: 30px; 
+        }
+
+        /* =========================================
+           מעקב אימון חי
+           ========================================= */
+        .live-workout-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px; }
+        .timer-display { 
+            font-size: 5.5rem; 
+            font-weight: 900; 
+            text-align: center;
+            margin: 10px 0; 
+            font-variant-numeric: tabular-nums; 
+            transition: color 0.3s;
+        }
+        .timer-display.resting { color: var(--danger); }
+        .progress-text { color: var(--text-dim); font-size: 1rem; margin-bottom: 10px; font-weight: 700; text-transform: uppercase; }
+        .exercise-title { font-size: 2.2rem; color: var(--accent); margin-bottom: 15px; line-height: 1.1; }
+        .reps-display { 
+            font-size: 1.2rem; 
+            font-weight: 700; 
+            background: var(--accent); 
+            color: var(--bg-deep);
+            padding: 10px 20px; 
+            display: inline-block; 
+            margin-bottom: 10px;
+            border-radius: var(--radius);
+        }
+
+        .progress-bar-container { width: 100%; height: 4px; background: var(--border); margin-bottom: 25px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        /* עיצוב להצהרת בריאות */
+        .legal-text {
+            height: 200px;
+            overflow-y: auto;
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            padding: 15px;
+            font-size: 0.85rem;
+            color: #aaa;
+            text-align: right;
+            line-height: 1.6;
+            border-radius: var(--radius);
+        }
+        .legal-text::-webkit-scrollbar { width: 8px; }
+        .legal-text::-webkit-scrollbar-thumb { background: var(--border-light); }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    
+    <div id="screen-start">
+        <h1>FIT<span>AI</span></h1>
+        <p class="subtitle">Elite Performance System</p>
+        <button class="btn" onclick="switchScreen('screen-start', 'screen-disclaimer')">אתחול מערכת</button>
+    </div>
+
+    <div id="screen-disclaimer" class="hidden">
+        <h2>הצהרת בריאות ותנאי שימוש</h2>
+        <p class="subtitle" style="margin-bottom: 15px;">אנא קרא ואישר בטרם השימוש במערכת</p>
+        
+        <div class="legal-text">
+            <strong>1. העדר אחריות רפואית:</strong> המידע, התוכניות, התפריטים והאלגוריתם המופקים באפליקציית Fitai אינם מהווים ייעוץ רפואי, חוות דעת מקצועית או תחליף להתייעצות עם רופא, דיאטן קליני או פיזיותרפיסט מוסמך.<br><br>
+            <strong>2. כשירות גופנית:</strong> השימוש באפליקציה מיועד לאנשים בריאים בלבד. על המשתמש לוודא מול רופא משפחה כי הוא כשיר לבצע פעילות גופנית ברמת עצימות משתנה וכי אין לו מגבלה תזונתית.<br><br>
+            <strong>3. פטור מאחריות:</strong> מפתחי האפליקציה אינם נושאים בשום אחריות, ישירה או עקיפה, לכל נזק גופני, פציעה, בעיה בריאותית או עוגמת נפש שייגרמו כתוצאה משימוש בתוכניות האימון או התזונה המופקות במערכת.<br><br>
+            <strong>4. דיוק האלגוריתם:</strong> המערכת מסננת מרכיבים בהתאם לקלט המשתמש, אך אין ערובה לכך שהתפריט יהיה נקי לחלוטין מאלרגנים ב-100%. האחריות על בדיקת רכיבי המזון בפועל חלה על המשתמש בלבד.
+        </div>
+
+        <label class="checkbox-container">
+            <input type="checkbox" id="legal-checkbox" onchange="toggleDisclaimerBtn()">
+            <p>אני מאשר/ת שקראתי והבנתי את תנאי השימוש, ואני מצהיר/ה בזאת שאני בריא/ה וכשיר/ה גופנית לביצוע פעילות ספורטיבית ללא מגבלות.</p>
+        </label>
+
+        <button class="btn" id="btn-accept-legal" disabled onclick="switchScreen('screen-disclaimer', 'screen-fitness')">מאשר וממשיך לאפיון</button>
+    </div>
+
+    <div id="screen-fitness" class="hidden">
+        <h2>יעדים פיזיולוגיים</h2>
+        
+        <div class="input-group">
+            <label>מהו היעד המרכזי?</label>
+            <div class="info-box">
+                <strong>חיטוב:</strong> מנוחות 60 שניות (דופק גבוה, שריפת שומן).<br>
+                <strong>מסה:</strong> מנוחות 90 שניות (התאוששות, הרמת משקלים).
+            </div>
+            <div class="grid-2">
+                <button class="btn-outline" onclick="selectOption('goal', 'cut', this)">חיטוב (CUT)</button>
+                <button class="btn-outline" onclick="selectOption('goal', 'mass', this)">מסה (BULK)</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>סביבת האימון:</label>
+            <div class="grid-3">
+                <button class="btn-outline" onclick="selectOption('equipment', 'home', this)">בית (ללא ציוד)</button>
+                <button class="btn-outline" onclick="selectOption('equipment', 'gym', this)">חדר כושר</button>
+                <button class="btn-outline" onclick="selectOption('equipment', 'park', this)">פארק (Street)</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>זמן מוקצב לסשן (דקות):</label>
+            <div class="grid-3">
+                <button class="btn-outline" onclick="selectOption('duration', 30, this)">30</button>
+                <button class="btn-outline" onclick="selectOption('duration', 60, this)">60</button>
+                <button class="btn-outline" onclick="selectOption('duration', 90, this)">90</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>ימי אימון בשבוע:</label>
+            <div class="days-grid" id="days-selector">
+                <div class="day-btn" onclick="toggleDay(0, this)">א'</div>
+                <div class="day-btn" onclick="toggleDay(1, this)">ב'</div>
+                <div class="day-btn" onclick="toggleDay(2, this)">ג'</div>
+                <div class="day-btn" onclick="toggleDay(3, this)">ד'</div>
+                <div class="day-btn" onclick="toggleDay(4, this)">ה'</div>
+                <div class="day-btn" onclick="toggleDay(5, this)">ו'</div>
+                <div class="day-btn" onclick="toggleDay(6, this)">ש'</div>
+            </div>
+        </div>
+        <button class="btn" onclick="validateFitness()">המשך לאפיון תזונתי</button>
+    </div>
+
+    <div id="screen-nutrition" class="hidden">
+        <h2>הנחיות תזונה ומגבלות</h2>
+        
+        <div class="input-group">
+            <label>מסגרת תזונתית נבחרת:</label>
+            <div class="grid-3">
+                <button class="btn-outline" onclick="selectOption('diet', 'all', this)">הכל</button>
+                <button class="btn-outline" onclick="selectOption('diet', 'vegetarian', this)">צמחוני</button>
+                <button class="btn-outline" onclick="selectOption('diet', 'vegan', this)">טבעוני</button>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label>אלרגיות רפואיות (חובה למלא אם קיים):</label>
+            <input type="text" id="allergies-input" placeholder="לדוגמה: בוטנים, גלוטן">
+        </div>
+        
+        <div class="input-group">
+            <label>רכיבים להדרה (העדפה אישית):</label>
+            <input type="text" id="dislikes-input" placeholder="לדוגמה: טונה, פטריות">
+        </div>
+        
+        <button class="btn" onclick="runFitaiEngine()">הפק פרוטוקול סופי</button>
+    </div>
+
+    <div id="screen-results" class="hidden">
+        <h1>CONTROL <span>PANEL</span></h1>
+        <p class="subtitle" id="current-date-title"></p>
+        
+        <div id="today-action-banner"></div>
+
+        <div class="result-section">
+            <h2>פרוטוקול תזונה (מסונן קלינית)</h2>
+            <h3 style="color:#fff; text-align: right; font-size: 1.1rem; margin-bottom: 5px;">בוקר:</h3>
+            <div id="render-morning"></div>
+            
+            <h3 style="color:#fff; text-align: right; font-size: 1.1rem; margin-bottom: 5px; margin-top:20px;">צהריים:</h3>
+            <div id="render-lunch"></div>
+            
+            <h3 style="color:#fff; text-align: right; font-size: 1.1rem; margin-bottom: 5px; margin-top:20px;">ערב:</h3>
+            <div id="render-dinner"></div>
+        </div>
+        <button class="btn-outline" style="margin-top: 40px; width: 100%; border-color:#333; color:#666;" onclick="location.reload()">איפוס מערכת</button>
+    </div>
+
+    <div id="screen-live-workout" class="hidden" style="text-align: center;">
+        
+        <div class="progress-bar-container"><div class="progress-bar-fill" id="workout-progress-bar"></div></div>
+
+        <div class="live-workout-header">
+            <div class="progress-text">תרגיל <span id="lw-ex-current">1</span> מתוך <span id="lw-ex-total">X</span></div>
+            <div class="exercise-title" id="lw-title">שם התרגיל</div>
+            <div class="reps-display">ביצוע: <span id="lw-reps">15</span></div>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <div class="progress-text" style="font-size:1.3rem; color:#fff;">
+                סט נוכחי: <span id="lw-set-current" style="font-weight:bold; color:var(--accent);">1</span> / <span id="lw-set-total">3</span>
+            </div>
+            <div class="timer-display" id="lw-timer">00:00</div>
+        </div>
+
+        <button class="btn" id="lw-action-btn" onclick="handleWorkoutAction()">סיימתי סט - התחל טיימר</button>
+        <button class="btn-outline" style="margin-top: 15px; width: 100%; border-color: #333;" onclick="forceExitWorkout()">ביטול אימון / חזרה לפאנל</button>
+    </div>
+
+</div>
+
+<script>
+    // === לוגיקת הצהרת בריאות ===
+    function toggleDisclaimerBtn() {
+        const checkbox = document.getElementById('legal-checkbox');
+        const btn = document.getElementById('btn-accept-legal');
+        btn.disabled = !checkbox.checked;
+    }
+
+    // === משתני גלובל ===
+    const user = { goal: '', equipment: '', duration: 0, diet: '', selectedDays: [], filteredWords: [] };
+
+    // === מאגר אימונים (Upper/Lower/Full) + Street Workout ===
+    const exercisesDB = [
+        { name: "עליות מתח (Pull-ups)", equipment: "park", type: "Upper", sets: 4, reps: "עד כשל טכני" },
+        { name: "מקבילים (Dips)", equipment: "park", type: "Upper", sets: 4, reps: "12-15 חזרות" },
+        { name: "שכיבות סמיכה רחבות", equipment: "park", type: "Upper", sets: 3, reps: "15-20 חזרות" },
+        { name: "מתח באחיזה הפוכה (Chin-ups)", equipment: "park", type: "Upper", sets: 3, reps: "10 חזרות" },
+        { name: "סקוואט משקל גוף", equipment: "park", type: "Lower", sets: 4, reps: "25 חזרות" },
+        { name: "לאנג'ים בהליכה", equipment: "park", type: "Lower", sets: 3, reps: "20 מטרים" },
+        { name: "עליית ברכיים למתח (בטן)", equipment: "park", type: "Lower", sets: 3, reps: "15 חזרות" },
+        
+        { name: "שכיבות סמיכה (Push-ups)", equipment: "home", type: "Upper", sets: 3, reps: "עד כשל טכני" },
+        { name: "שכיבות סמיכה יהלום", equipment: "home", type: "Upper", sets: 3, reps: "10-15 חזרות" },
+        { name: "מקבילים על כיסא", equipment: "home", type: "Upper", sets: 3, reps: "12-15 חזרות" },
+        { name: "ברפיז (Burpees)", equipment: "home", type: "Upper", sets: 3, reps: "10 חזרות" },
+        { name: "סקוואט קפיצה", equipment: "home", type: "Lower", sets: 4, reps: "15-20 חזרות" },
+        { name: "לאנג'ים מתחלפים", equipment: "home", type: "Lower", sets: 3, reps: "12 כל רגל" },
+        { name: "פלאנק סטטי", equipment: "home", type: "Lower", sets: 3, reps: "60-90 שניות" },
+        { name: "מטפסי הרים", equipment: "home", type: "Lower", sets: 4, reps: "45 שניות" },
+        
+        { name: "לחיצת חזה עם מוט", equipment: "gym", type: "Upper", sets: 4, reps: "8-10 חזרות" },
+        { name: "פרפר משקולות, שיפוע חיובי", equipment: "gym", type: "Upper", sets: 3, reps: "12 חזרות" },
+        { name: "משיכת פולי עליון", equipment: "gym", type: "Upper", sets: 4, reps: "10-12 חזרות" },
+        { name: "חתירה בהטיית גו, מוט", equipment: "gym", type: "Upper", sets: 3, reps: "8-10 חזרות" },
+        { name: "לחיצת כתפיים משקולות", equipment: "gym", type: "Upper", sets: 3, reps: "10 חזרות" },
+        { name: "הרחקת כתפיים לצדדים", equipment: "gym", type: "Upper", sets: 4, reps: "15 חזרות" },
+        { name: "כפיפת מרפקים מוט W", equipment: "gym", type: "Upper", sets: 3, reps: "12 חזרות" },
+        { name: "פשיטת מרפקים פולי עליון", equipment: "gym", type: "Upper", sets: 3, reps: "12 חזרות" },
+        { name: "סקוואט חופשי עם מוט", equipment: "gym", type: "Lower", sets: 4, reps: "8-10 חזרות" },
+        { name: "לחיצת רגליים במכונה", equipment: "gym", type: "Lower", sets: 3, reps: "10-12 חזרות" },
+        { name: "דדליפט רומני (RDL)", equipment: "gym", type: "Lower", sets: 3, reps: "10 חזרות" },
+        { name: "פשיטת ברכיים במכונה", equipment: "gym", type: "Lower", sets: 3, reps: "12-15 חזרות" },
+        { name: "כפיפות בטן שיפוע שלילי", equipment: "gym", type: "Lower", sets: 3, reps: "15 חזרות" }
+    ];
+
+    const brainGames = [
+        { title: "פתרון סודוקו", desc: "15 דקות של מיקוד מוחלט לשיפור חשיבה אסטרטגית." },
+        { title: "נשימות מרובעות (Box Breathing)", desc: "15 דקות. 4 שניות שאיפה, 4 עצירה, 4 נשיפה, 4 עצירה." },
+        { title: "זיכרון אקטיבי", desc: "שינון 20 פריטים רנדומליים וכתיבתם מהזיכרון." },
+        { title: "ראייה מנטלית", desc: "חזרה מנטלית מדויקת על תנועות האימון הבא בעיניים עצומות." }
+    ];
+
+    const nutritionDB = {
+        morning: [
+            { name: "חביתת 2 ביצים, 2 חלבונים עם ירקות ולחם כוסמין", diets: ["all", "vegetarian"], ingredients: "ביצים, חלבונים, עגבניה, בצל, לחם, גלוטן, פטריות" },
+            { name: "דייסת שיבולת שועל, סקופ חלבון, חצי בננה, חמאת בוטנים", diets: ["all", "vegetarian", "vegan"], ingredients: "שיבולת שועל, בננה, בוטנים, חמאת בוטנים, חלבון, סויה, וניל" },
+            { name: "יוגורט מועשר חלבון (20ג') עם שקדים ואוכמניות", diets: ["all", "vegetarian"], ingredients: "יוגורט, חלב, לקטוז, שקדים, אגוזים, פקאן, אוכמניות" },
+            { name: "טופו מקושקש בתיבול כורכום ובצל על לחם מחמצת", diets: ["all", "vegetarian", "vegan"], ingredients: "טופו, סויה, כורכום, בצל, לחם, גלוטן, מחמצת" }
+        ],
+        lunch: [
+            { name: "חזה עוף צלוי (200ג') עם אורז בסמטי ושעועית ירוקה", diets: ["all"], ingredients: "עוף, חזה עוף, אורז, שעועית, אפונה" },
+            { name: "קציצות סויה ועדשים ברוטב עגבניות עם קינואה", diets: ["all", "vegetarian", "vegan"], ingredients: "סויה, עדשים, עגבניות, קינואה, בצל" },
+            { name: "סלמון אפוי בתנור (150ג') עם ברוקולי אידוי ותפוח אדמה", diets: ["all"], ingredients: "סלמון, דג, דגים, ברוקולי, תפוח אדמה" },
+            { name: "קערת בודהה: טופו צלוי, חומוס, בטטה וטחינה גולמית", diets: ["all", "vegetarian", "vegan"], ingredients: "טופו, סויה, חומוס, בטטה, טחינה, שומשום" }
+        ],
+        dinner: [
+            { name: "קוטג' 5% עם 3 פריכיות אורז, אבוקדו וביצה קשה", diets: ["all", "vegetarian"], ingredients: "קוטג, חלב, לקטוז, גבינה, אבוקדו, ביצים, אורז" },
+            { name: "סלט טונה ענק: טונה במים, ביצה קשה, עגבניה וטחינה", diets: ["all", "vegetarian"], ingredients: "טונה, דגים, ביצים, טחינה, שומשום, חסה, מלפפון, עגבניה" },
+            { name: "רצועות חזה עוף מוקפצות עם ירקות העונה", diets: ["all"], ingredients: "עוף, חזה עוף, ירקות, שומשום, פטריות" },
+            { name: "פסטה מקמח עדשים עם רוטב עגבניות ביתי ושבבי סויה", diets: ["all", "vegetarian", "vegan"], ingredients: "פסטה, עדשים, עגבניות, סויה, שום, גלוטן" }
+        ]
+    };
+
+    let activeWorkoutList = [];
+
+    // === ניווט מסכים וניהול בחירות ===
+    function switchScreen(hideId, showId) {
+        document.getElementById(hideId).classList.add('hidden');
+        document.getElementById(showId).classList.remove('hidden');
+    }
+
+    function selectOption(category, value, btnElement) {
+        user[category] = value;
+        const siblings = btnElement.parentElement.children;
+        for(let btn of siblings) {
+            btn.classList.remove('selected');
+        }
+        btnElement.classList.add('selected');
+    }
+
+    // === הפונקציה המתוקנת של בחירת הימים ===
+    function toggleDay(dayIndex, btnElement) {
+        const index = user.selectedDays.indexOf(dayIndex);
+        if (index > -1) {
+            // אם היום כבר נבחר בעבר - נסיר אותו
+            user.selectedDays.splice(index, 1);
+            btnElement.classList.remove('active');
+        } else {
+            // אם היום לא נבחר - נוסיף אותו
+            user.selectedDays.push(dayIndex);
+            btnElement.classList.add('active');
+        }
+    }
+
+    function validateFitness() {
+        if(!user.goal || !user.equipment || !user.duration || user.selectedDays.length === 0) {
+            alert("שגיאה: חובה להזין מטרה, ציוד, זמן וימי אימון.");
+            return;
+        }
+        switchScreen('screen-fitness', 'screen-nutrition');
+    }
+
+    function runFitaiEngine() {
+        if(!user.diet) { alert("שגיאה: חובה להזין מסגרת תזונה."); return; }
+        
+        const txtAllergies = document.getElementById('allergies-input').value.trim();
+        const txtDislikes = document.getElementById('dislikes-input').value.trim();
+        const rawString = txtAllergies + "," + txtDislikes;
+        
+        user.filteredWords = rawString.split(',')
+                                      .map(w => w.trim().toLowerCase())
+                                      .filter(w => w.length > 1);
+
+        switchScreen('screen-nutrition', 'screen-results');
+        generateDashboard();
+    }
+
+    // === בניית הדשבורד (תזונה ואימון/מנוחה) ===
+    function generateDashboard() {
+        const today = new Date();
+        const currentDayIndex = today.getDay();
+        const daysHe = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+        document.getElementById('current-date-title').innerText = `תאריך מערכת: ${today.getDate()}/${today.getMonth()+1} | יום ${daysHe[currentDayIndex]}`;
+
+        const isWorkoutDay = user.selectedDays.includes(currentDayIndex);
+        const bannerContainer = document.getElementById('today-action-banner');
+
+        if (isWorkoutDay) {
+            let sortedDays = [...user.selectedDays].sort((a,b) => a-b);
+            let workoutIndexThisWeek = sortedDays.indexOf(currentDayIndex);
+            
+            let todayWorkoutType = (workoutIndexThisWeek % 2 === 0) ? "Upper" : "Lower";
+            let typeNameHebrew = todayWorkoutType === "Upper" ? "פלג גוף עליון" : "פלג גוף תחתון / ליבה";
+
+            let validExercises = exercisesDB.filter(ex => ex.equipment === user.equipment && ex.type === todayWorkoutType);
+            
+            let workoutCount = 4; 
+            if(user.duration === 60) workoutCount = 6;
+            if(user.duration === 90) workoutCount = 8;
+            
+            activeWorkoutList = validExercises.sort(() => 0.5 - Math.random()).slice(0, workoutCount);
+            
+            let goalText = user.goal === 'mass' ? 'היפרטרופיה (מנוחות 90s)' : 'חיטוב (מנוחות 60s)';
+
+            bannerContainer.innerHTML = `
+                <div class="today-banner">
+                    <h2 style="font-size:1.8rem; margin-bottom:5px;">משימה: אימון ${typeNameHebrew}</h2>
+                    <p style="font-size:1rem; margin-bottom:15px; color:var(--text-dim);">(סשן מס' ${workoutIndexThisWeek + 1} השבוע)</p>
+                    <p style="font-size:1.1rem; margin-bottom:20px; color:#ddd;">
+                        מטרה: ${goalText}<br>
+                        מערך של ${activeWorkoutList.length} תרגילים ל-${user.duration} דקות.
+                    </p>
+                    <button class="btn" style="background:var(--accent); color:var(--bg-deep);" onclick="startLiveWorkout()">התחל אימון פעיל</button>
+                </div>
+            `;
+        } else {
+            const randomBrainGame = brainGames[Math.floor(Math.random() * brainGames.length)];
+            bannerContainer.innerHTML = `
+                <div class="today-banner" style="border-color: var(--border-light); background: #111;">
+                    <h2 style="font-size:1.8rem; margin-bottom:10px;">סטטוס: התאוששות (Active Rest)</h2>
+                    <p style="font-size:1.1rem; color:var(--text-dim);">בנייה מחודשת של רקמות. משימה להיום (15 דק'):</p>
+                    <div class="card" style="border-right-color: var(--border-light); margin-top:20px; background: #000;">
+                        <strong style="color:var(--accent);">${randomBrainGame.title}</strong>
+                        <p style="margin-top:10px; font-size:1rem; color:#ddd;">${randomBrainGame.desc}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        const renderMeals = (mealsArray, elementId) => {
+            let filtered = mealsArray.filter(m => {
+                if(!m.diets.includes(user.diet)) return false;
+                for(let w of user.filteredWords) {
+                    if(m.name.toLowerCase().includes(w) || m.ingredients.toLowerCase().includes(w)) {
+                        return false; 
+                    }
+                }
+                return true;
+            });
+
+            filtered = filtered.sort(() => 0.5 - Math.random()).slice(0, 3);
+
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            
+            if(filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="border-color: var(--danger);">
+                        <strong style="color: var(--danger);">התראת מערכת</strong>
+                        לא נמצאו אופציות תזונה העומדות בכל ההגבלות שהזנת.
+                    </div>`;
+            } else {
+                filtered.forEach((m, i) => {
+                    container.innerHTML += `
+                        <div class="card">
+                            <strong>אופציה ${i+1}:</strong> 
+                            <span>${m.name}</span>
+                        </div>`;
+                });
+            }
+        };
+
+        renderMeals(nutritionDB.morning, 'render-morning');
+        renderMeals(nutritionDB.lunch, 'render-lunch');
+        renderMeals(nutritionDB.dinner, 'render-dinner');
+    }
+
+    // === מנוע האימון החי (טיימר וסטים) ===
+    let currentExIndex = 0, currentSet = 1, isResting = false, restTimeLeft = 0, timerInterval;
+
+    function startLiveWorkout() {
+        switchScreen('screen-results', 'screen-live-workout');
+        currentExIndex = 0; currentSet = 1; isResting = false;
+        clearInterval(timerInterval);
+        document.getElementById('lw-ex-total').innerText = activeWorkoutList.length;
+        updateWorkoutUI();
+    }
+
+    function updateWorkoutUI() {
+        const ex = activeWorkoutList[currentExIndex];
+        document.getElementById('lw-ex-current').innerText = currentExIndex + 1;
+        document.getElementById('lw-title').innerText = ex.name;
+        document.getElementById('lw-reps').innerText = ex.reps;
+        document.getElementById('lw-set-current').innerText = currentSet;
+        document.getElementById('lw-set-total').innerText = ex.sets;
+        
+        const totalSets = activeWorkoutList.reduce((sum, e) => sum + e.sets, 0);
+        let completed = 0;
+        for(let i=0; i<currentExIndex; i++) completed += activeWorkoutList[i].sets;
+        completed += (currentSet - 1);
+        
+        document.getElementById('workout-progress-bar').style.width = ((completed / totalSets) * 100) + "%";
+
+        document.getElementById('lw-timer').innerText = "00:00";
+        document.getElementById('lw-timer').classList.remove('resting');
+        
+        const btn = document.getElementById('lw-action-btn');
+        btn.disabled = false;
+        btn.innerText = "ביצוע סט - הפעל שעון מנוחה";
+        btn.style.background = "var(--bg-deep)";
+        btn.style.color = "var(--accent)";
+    }
+
+    function handleWorkoutAction() {
+        const ex = activeWorkoutList[currentExIndex];
+        const btn = document.getElementById('lw-action-btn');
+
+        if (!isResting) {
+            isResting = true;
+            restTimeLeft = user.goal === 'mass' ? 90 : 60; 
+            btn.disabled = true; 
+            document.getElementById('lw-timer').classList.add('resting');
+            
+            timerInterval = setInterval(() => {
+                restTimeLeft--;
+                let m = Math.floor(restTimeLeft / 60).toString().padStart(2, '0');
+                let s = (restTimeLeft % 60).toString().padStart(2, '0');
+                document.getElementById('lw-timer').innerText = `${m}:${s}`;
+                btn.innerText = `התאוששות... (${restTimeLeft}s)`;
+
+                if (restTimeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishRest(ex);
+                }
+            }, 1000);
+            
+        } else {
+            isResting = false;
+            currentSet++;
+            if (currentSet > ex.sets) {
+                currentSet = 1;
+                currentExIndex++;
+                if (currentExIndex >= activeWorkoutList.length) {
+                    alert("פרוטוקול אימון הושלם בהצלחה. המשך לתזונה המומלצת בלובי.");
+                    forceExitWorkout();
+                    return;
+                }
+            }
+            updateWorkoutUI();
+        }
+    }
+
+    function finishRest(ex) {
+        const btn = document.getElementById('lw-action-btn');
+        btn.disabled = false; 
+        document.getElementById('lw-timer').classList.remove('resting');
+        document.getElementById('lw-timer').innerText = "מוכן";
+        
+        if (currentSet >= ex.sets) {
+            btn.innerText = "מעבר לתרגיל הבא";
+            btn.style.background = "var(--accent)";
+            btn.style.color = "var(--bg-deep)";
+        } else {
+            btn.innerText = "התחל סט נוסף";
+            btn.style.background = "var(--bg-deep)";
+            btn.style.color = "var(--accent)";
+        }
+    }
+
+    function forceExitWorkout() {
+        clearInterval(timerInterval);
+        switchScreen('screen-live-workout', 'screen-results');
+    }
+</script>
+
+</body>
+</html>
